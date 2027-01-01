@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>スクショ製本</title>
+<meta name="claude:search" content="スマホやタブレットで撮った本のスクリーンショットを、1 つの PDF にまとめるページ。画像をまとめて選ぶと、順番に並べ、上下左右の余白を切り取り、重複したページを除いて PDF を保存する。黄色い帯と白地のシンプルな道具。スクリーンショット PDF 変換、画像結合。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#151410);--ink:light-dark(#16150f,#f4f1e4);--soft:light-dark(#f1efe6,#25231c);--sub:light-dark(#5d5a4d,#b5b09c);--field:#ffd60a;--on:#16150f;--cut:#e0263c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+.band{padding-block:clamp(24px,4vw,48px);padding-inline:max(5vw,16px)}
+.in{max-width:1100px;margin:auto}
+header{background:var(--field);color:var(--on)}
+header .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,200px);gap:24px;align-items:center}
+h1{font-size:clamp(34px,7vw,52px);line-height:1.05;font-weight:900;margin:0 0 12px}
+h2{font-size:22px;line-height:1.3;margin:0 0 12px}
+p{margin:0 0 14px;max-width:38em}
+header svg{width:100%;height:auto;display:block}
+button,.pick{font:inherit;font-weight:700;min-height:44px;padding:8px 18px;border:2px solid var(--ink);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+.pick{display:inline-flex;align-items:center;background:var(--on);color:#fff;border-color:var(--on)}
+.pick input{position:absolute;opacity:0;width:1px;height:1px}
+.main{background:var(--field);color:var(--on);border-color:var(--on)}
+:focus-visible,.pick:focus-within{outline:3px solid #1976ff;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#work{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:32px}
+#stage{position:relative;background:var(--soft);line-height:0;margin-bottom:12px}
+#stage img{width:100%;height:auto;display:block}
+#keep{position:absolute;border:2px solid var(--cut);box-shadow:0 0 0 9999px #0009}
+#stage{overflow:hidden}
+.ctl{display:grid;grid-template-columns:3em minmax(0,1fr) 3.4em;gap:10px;align-items:center;min-height:44px}
+input[type=range]{width:100%;height:44px;accent-color:var(--cut)}
+select,input[type=text]{font:inherit;min-height:44px;padding:6px 10px;border:2px solid var(--ink);border-radius:6px;background:var(--bg);color:var(--ink);max-width:100%}
+.check{display:flex;gap:10px;align-items:center;min-height:44px}.check input{width:22px;height:22px;accent-color:var(--on)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px;margin-top:16px}
+#grid button{padding:0;border:2px solid transparent;background:var(--soft);display:block;width:100%;font-size:14px;overflow:hidden}
+#grid img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top;display:block}
+#grid [aria-pressed=true]{border-color:var(--cut)}
+#grid .out img{opacity:.25}#grid .out{color:var(--sub);font-weight:400}
+.note{color:var(--sub);font-size:15px}
+#save{background:var(--soft)}
+progress{width:100%;height:12px;accent-color:var(--cut)}
+ol,ul{margin:0;padding-inline-start:1.4em;max-width:40em}li{margin-bottom:8px}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px}
+@media(max-width:720px){#work{grid-template-columns:minmax(0,1fr)}#stage{max-width:240px;margin-inline:auto}header .in{grid-template-columns:minmax(0,1fr) 92px;gap:14px;align-items:start}}
+</style>
+</head>
+<body>
+<header class="band"><div class="in">
+  <div>
+    <h1>スクショ製本</h1>
+    <p>撮ったスクリーンショットをまとめて選ぶと、順番に並べ、余白を切り、重複を除いて 1 つの PDF にします。</p>
+    <label class="pick"><input id="files" type="file" accept="image/*" multiple>画像を選ぶ</label>
+  </div>
+  <svg viewBox="0 0 200 220" aria-hidden="true">
+    <g stroke="#16150f" stroke-width="4" stroke-linejoin="round">
+      <path d="M74 14h104v150H74z" fill="#c9a800"/><path d="M58 30h104v150H58z" fill="#ffe96b"/><path d="M42 46h104v150H42z" fill="#fff"/>
+      <path d="M26 46h20v150H26z" fill="#e0263c"/>
+      <path d="M128 66v92M114 66v110M100 66v110M86 66v64M72 66v110" stroke-width="5" stroke-linecap="round"/>
+    </g>
+  </svg>
+</div></header>
+
+<section id="loading" class="band" hidden><div class="in"><p id="loadText" role="status"></p><progress id="loadBar"></progress></div></section>
+
+<section id="edit" class="band" hidden><div id="work" class="in">
+  <div>
+    <h2>切り取る範囲</h2>
+    <div id="stage"><img id="big" alt="選択中のページ"><div id="keep"></div></div>
+    <div class="row" style="justify-content:center;margin-bottom:12px">
+      <button id="prev">前へ移動</button><button id="next">後へ移動</button><button id="toggle">除く</button>
+    </div>
+    <div class="ctl"><label for="top">上</label><input id="top" type="range" min="0" max="40" step="0.5" value="0"><output for="top"></output></div>
+    <div class="ctl"><label for="bottom">下</label><input id="bottom" type="range" min="0" max="40" step="0.5" value="0"><output for="bottom"></output></div>
+    <div class="ctl"><label for="left">左</label><input id="left" type="range" min="0" max="40" step="0.5" value="0"><output for="left"></output></div>
+    <div class="ctl"><label for="right">右</label><input id="right" type="range" min="0" max="40" step="0.5" value="0"><output for="right"></output></div>
+    <p class="note">全ページに同じ範囲が使われます。</p>
+  </div>
+  <div>
+    <h2 id="count"></h2>
+    <div class="row">
+      <label for="order">並び順</label>
+      <select id="order"><option value="name">ファイル名</option><option value="time">ファイルの日時</option><option value="pick">選んだ順</option></select>
+      <button id="reverse">逆順にする</button><button id="clear">すべて消す</button>
+    </div>
+    <label class="check"><input id="dedupe" type="checkbox" checked>続けて同じ画面なら自動で除く</label>
+    <div id="grid"></div>
+  </div>
+</div></section>
+
+<section id="save" class="band" hidden><div class="in">
+  <h2>PDF にする</h2>
+  <div class="row"><label for="name">ファイル名</label><input id="name" type="text" value="book"><button id="make" class="main">PDF を作る</button><button id="get" class="main" hidden>PDF を保存</button></div>
+  <progress id="bar" hidden style="margin-top:16px"></progress>
+  <p id="msg" role="status" style="margin-top:14px"></p>
+</div></section>
+
+<section class="band"><div class="in how">
+  <div><h2>撮り方</h2><ol>
+    <li>Kindle で本を開き、メニューを消して本文だけにします。</li>
+    <li>スクリーンショットを撮り、ページをめくる、を繰り返します。</li>
+    <li>このページに戻り、撮った画像をまとめて選びます。</li></ol></div>
+  <div><h2>スクリーンショットのボタン</h2><ul>
+    <li>Android: 電源 + 音量を下げる</li>
+    <li>iPhone: サイドボタン + 音量を上げる</li>
+    <li>iPad: トップボタン + 音量ボタン</li>
+    <li>ホームボタンのある iPhone・iPad: 電源 + ホーム</li></ul></div>
+  <div><h2>iPhone・iPad で楽に撮る</h2><p>「設定 → アクセシビリティ → タッチ → AssistiveTouch」をオンにし、「シングルタップ」を「スクリーンショット」にすると、画面の丸いボタンを 1 回押すだけで撮れます。</p></div>
+  <div><h2>お願い</h2><p class="note">画像はこの端末の中だけで処理し、どこにも送りません。購入した本を個人で使う範囲でご利用ください。PDF の共有や公開は著作権の侵害になります。</p></div>
+</div></section>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const SIDES = ['top', 'bottom', 'left', 'right'];
+const SW = 64, SH = 128; // 重複判定用の縮小画像
+let pages = [], selected = null, busy = false, pdf = null, bigUrl = null, serial = 0;
+const canvas = document.createElement('canvas');
+const ctx = canvas.getContext('2d', { willReadFrequently: true });
+const saver = window.claude?.use ? window.claude.use('downloads').catch(() => null) : null;
+
+const crop = () => Object.fromEntries(SIDES.map(s => [s, $(s).value / 100]));
+const isOut = p => p.manual ?? p.dup;
+const jpeg = q => new Promise((ok, ng) => canvas.toBlob(b => b ? ok(b) : ng(new Error('画像を変換できませんでした')), 'image/jpeg', q));
+
+// --- 読み込み ---------------------------------------------------------
+async function load(list) {
+  if (busy || !list.length) return;
+  setBusy(true); dropPdf();
+  $('loading').hidden = false; $('loadBar').max = list.length;
+  let failed = 0;
+  for (const [i, file] of [...list].entries()) {
+    $('loadText').textContent = `画像を読み込んでいます ${i + 1} / ${list.length}`;
+    $('loadBar').value = i;
+    try {
+      const bmp = await createImageBitmap(file);
+      const width = bmp.width, height = bmp.height;
+      canvas.width = SW; canvas.height = SH;
+      ctx.drawImage(bmp, 0, 0, SW, SH);
+      const d = ctx.getImageData(0, 0, SW, SH).data, sig = new Uint8Array(SW * SH);
+      for (let k = 0; k < sig.length; k++) sig[k] = (d[k * 4] * 3 + d[k * 4 + 1] * 6 + d[k * 4 + 2]) / 10;
+      canvas.width = 200; canvas.height = Math.max(1, Math.round(200 * height / width));
+      ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+      bmp.close();
+      pages.push({ file, width, height, sig, thumb: URL.createObjectURL(await jpeg(0.7)), seq: serial++, dup: false, manual: null });
+    } catch { failed++; }
+  }
+  $('loading').hidden = true; $('files').value = '';
+  setBusy(false); sort();
+  $('msg').textContent = failed ? `${failed} 枚は画像として読み込めませんでした。` : '';
+}
+
+function sort() {
+  const by = $('order').value;
+  const f = { name: (a, b) => a.file.name.localeCompare(b.file.name, 'ja', { numeric: true }) || a.seq - b.seq,
+    time: (a, b) => a.file.lastModified - b.file.lastModified || a.seq - b.seq, pick: (a, b) => a.seq - b.seq };
+  pages.sort(f[by]); selected = pages.includes(selected) ? selected : pages[0]; render();
+}
+
+// --- 重複 -------------------------------------------------------------
+// 時計や電池が変わるだけの画面も同じとみなすため、上下 6% は必ず比較から外す
+function same(a, b, c) {
+  if (a.width !== b.width || a.height !== b.height) return false;
+  const y0 = Math.ceil(SH * Math.max(c.top, .06)), y1 = Math.floor(SH * (1 - Math.max(c.bottom, .06)));
+  const x0 = Math.ceil(SW * c.left), x1 = Math.floor(SW * (1 - c.right));
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++)
+    if (Math.abs(a.sig[y * SW + x] - b.sig[y * SW + x]) > 6) return false;
+  return true;
+}
+function markDuplicates() {
+  const on = $('dedupe').checked, c = crop();
+  pages.forEach((p, i) => p.dup = on && i > 0 && same(pages[i - 1], p, c));
+}
+
+// --- 表示 -------------------------------------------------------------
+function render() {
+  markDuplicates(); dropPdf();
+  const any = pages.length > 0;
+  $('edit').hidden = $('save').hidden = !any;
+  if (!any) { $('grid').replaceChildren(); return; }
+  let n = 0;
+  $('grid').replaceChildren(...pages.map(p => {
+    const b = document.createElement('button'), img = new Image(), out = isOut(p);
+    img.src = p.thumb; img.alt = ''; img.loading = 'lazy';
+    b.append(img, out ? (p.manual === null ? '重複' : '除外') : String(++n));
+    b.className = out ? 'out' : ''; b.setAttribute('aria-pressed', p === selected);
+    b.onclick = () => { selected = p; for (const x of $('grid').children) x.setAttribute('aria-pressed', x === b); showBig(); };
+    return b;
+  }));
+  const gone = pages.length - n;
+  $('count').textContent = `${n} ページ` + (gone ? `(${gone} 枚を除外)` : '');
+  $('make').disabled = !n; showBig();
+}
+function showBig() {
+  if ($('big').page !== selected) {
+    if (bigUrl) URL.revokeObjectURL(bigUrl);
+    $('big').src = bigUrl = URL.createObjectURL(selected.file); $('big').page = selected;
+  }
+  const i = pages.indexOf(selected);
+  $('prev').disabled = i === 0; $('next').disabled = i === pages.length - 1;
+  $('toggle').textContent = isOut(selected) ? '戻す' : '除く'; showCrop();
+}
+function showCrop() {
+  for (const s of SIDES) { $('keep').style[s] = $(s).value + '%'; $(s).nextElementSibling.textContent = $(s).value + '%'; }
+}
+function setBusy(v) { busy = v; for (const e of document.querySelectorAll('button,input,select')) e.disabled = v; }
+function dropPdf() { pdf = null; $('get').hidden = true; $('make').hidden = false; $('msg').textContent = ''; }
+
+// --- PDF: JPEG をそのまま入れ、Blob の断片でつなぐ(全体をメモリに載せない) ---
+async function build(list, onPage) {
+  const parts = [], offsets = [0, 0, 0], c = crop(); let pos = 0;
+  const put = x => { const b = typeof x === 'string' ? new TextEncoder().encode(x) : x; parts.push(b); pos += b.size ?? b.length; };
+  put('%PDF-1.4\n');
+  for (const [i, p] of list.entries()) {
+    onPage(i);
+    const x = Math.round(p.width * c.left), y = Math.round(p.height * c.top);
+    const w = Math.max(1, Math.round(p.width * (1 - c.right)) - x), h = Math.max(1, Math.round(p.height * (1 - c.bottom)) - y);
+    const bmp = await createImageBitmap(p.file);
+    canvas.width = w; canvas.height = h;
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(bmp, x, y, w, h, 0, 0, w, h); bmp.close();
+    const img = await jpeg(0.9), id = 3 + i * 3, W = (w * .36).toFixed(2), H = (h * .36).toFixed(2);
+    const draw = `q ${W} 0 0 ${H} 0 0 cm /I Do Q`;
+    offsets[id] = pos; put(`${id} 0 obj\n<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</I ${id + 2} 0 R>>>>/Contents ${id + 1} 0 R>>\nendobj\n`);
+    offsets[id + 1] = pos; put(`${id + 1} 0 obj\n<</Length ${draw.length}>>\nstream\n${draw}\nendstream\nendobj\n`);
+    offsets[id + 2] = pos; put(`${id + 2} 0 obj\n<</Type/XObject/Subtype/Image/Width ${w}/Height ${h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${img.size}>>\nstream\n`);
+    put(img); put('\nendstream\nendobj\n');
+  }
+  offsets[1] = pos; put('1 0 obj\n<</Type/Catalog/Pages 2 0 R>>\nendobj\n');
+  offsets[2] = pos; put(`2 0 obj\n<</Type/Pages/Count ${list.length}/Kids[${list.map((_, i) => `${3 + i * 3} 0 R`).join(' ')}]>>\nendobj\n`);
+  const xref = pos;
+  put(`xref\n0 ${offsets.length}\n0000000000 65535 f \n` + offsets.slice(1).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join(''));
+  put(`trailer\n<</Size ${offsets.length}/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(parts, { type: 'application/pdf' });
+}
+
+async function make() {
+  const list = pages.filter(p => !isOut(p)); let made = null, error = null;
+  setBusy(true); $('bar').hidden = false; $('bar').max = list.length;
+  try { made = await build(list, i => { $('bar').value = i; $('msg').textContent = `PDF を作っています ${i + 1} / ${list.length}`; }); }
+  catch (e) { error = e; }
+  $('bar').hidden = true; setBusy(false); showBig();
+  if (error) { $('msg').textContent = `PDF を作れませんでした。枚数を減らして試してください。(${error.message})`; return; }
+  pdf = made; $('make').hidden = true; $('get').hidden = false;
+  $('msg').textContent = `${list.length} ページの PDF ができました(${(pdf.size / 1048576).toFixed(1)} MB)。「PDF を保存」を押してください。`;
+}
+
+async function save() {
+  const filename = ($('name').value.trim().replace(/[\\/:*?"<>|]/g, '_') || 'book') + '.pdf';
+  if (!saver) {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(pdf); a.download = filename;
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); return;
+  }
+  const d = await saver;
+  if (!d) { $('msg').textContent = 'この表示では保存できません。Safari や Chrome でこのページを開いてください。'; return; }
+  try { await d.save({ filename, data: pdf }); $('msg').textContent = '保存しました。'; }
+  catch (e) {
+    $('msg').textContent = { declined: '保存を取り消しました。もう一度押すと保存できます。', rate_limited: '少し待ってから、もう一度押してください。',
+      too_large: 'PDF が大きすぎます。ページを分けて作ってください。' }[e.code] || 'この表示では保存できません。Safari や Chrome でこのページを開いてください。';
+  }
+}
+
+// --- 操作 -------------------------------------------------------------
+$('files').onchange = e => load(e.target.files);
+addEventListener('dragover', e => e.preventDefault());
+addEventListener('drop', e => { e.preventDefault(); load(e.dataTransfer.files); });
+$('order').onchange = sort; $('dedupe').onchange = render;
+$('reverse').onclick = () => { pages.reverse(); render(); };
+$('clear').onclick = () => { pages.forEach(p => URL.revokeObjectURL(p.thumb)); pages = []; selected = null; render(); };
+const move = d => () => { const i = pages.indexOf(selected); pages.splice(i, 1); pages.splice(i + d, 0, selected); render(); };
+$('prev').onclick = move(-1); $('next').onclick = move(1);
+$('toggle').onclick = () => { selected.manual = !isOut(selected); render(); };
+$('make').onclick = make; $('get').onclick = save;
+for (const s of SIDES) {
+  try { $(s).value = localStorage.getItem('crop-' + s) ?? 0; } catch {}
+  $(s).oninput = showCrop;
+  $(s).onchange = () => { try { localStorage.setItem('crop-' + s, $(s).value); } catch {} render(); };
+}
+}
+</script>
+</body>
+</html>
